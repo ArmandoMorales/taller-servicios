@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fase 3 – Algoritmos</title>
+  <style>
+    :root {
+      --w: 480px;
+      --gap: 14px;
+      --pad: 10px;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      max-width: 1100px;
+      margin: 28px auto;
+      line-height: 1.5;
+      background: #111;
+      color: #f5f5f5
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    nav a {
+      margin-right: 14px;
+      color: #0af;
+      text-decoration: none
+    }
+
+    nav a:hover {
+      text-decoration: underline
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      color: #fff
+    }
+
+    h2 {
+      margin: 18px 0 10px;
+      color: #eee
+    }
+
+    .card {
+      background: #1c1c1c;
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 18px 0
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: var(--gap)
+    }
+
+    label {
+      width: 190px;
+      font-weight: 600;
+      padding-top: 8px;
+      color: #ccc
+    }
+
+    input,
+    select,
+    textarea {
+      width: var(--w);
+      padding: var(--pad);
+      border: 1px solid #444;
+      border-radius: var(--radius);
+      background: #222;
+      color: #f5f5f5
+    }
+
+    button {
+      padding: 10px 18px;
+      border: 1px solid #0af;
+      border-radius: 10px;
+      background: #0af;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer
+    }
+
+    button:hover {
+      background: #08c;
+      color: #fff
+    }
+
+    .note {
+      font-size: .9rem;
+      color: #bbb
+    }
+
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      border-collapse: collapse;
+      min-width: 740px;
+      width: 100%;
+      margin-top: 10px;
+      background: #1a1a1a
+    }
+
+    th,
+    td {
+      border: 1px solid #333;
+      padding: 10px;
+      text-align: left
+    }
+
+    th {
+      background: #222;
+      color: #0af
+    }
+
+    .ok {
+      color: #2ecc71
+    }
+
+    .muted {
+      color: #aaa
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px
+    }
+
+    @media (max-width:780px) {
+      label {
+        width: 140px
+      }
+
+      :root {
+        --w: 100%
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Fase 3 – Algoritmos</h1>
+    <nav>
+      <a href="#factorial">Factorial</a>
+      <a href="#amort">Tabla Amortización</a>
+      <a href="#binomio">Binomio</a>
+    </nav>
+  </header>
+  <p class="note">Armando Morales</p>
+
+  <!-- FACTORIAL -->
+  <section class="card" id="factorial">
+    <h2>1) Cálculo del Factorial</h2>
+    <div class="row">
+      <label>Ingrese un número (≥ 0)</label>
+      <input type="number" id="fac_n" min="0" />
+    </div>
+    <button onclick="calcFactorial()">Procesar</button>
+    <p id="fac_out" class="ok"></p>
+    <p class="note">Ejemplo: 5! = 5 × 4 × 3 × 2 × 1 = 120</p>
+  </section>
+
+  <!-- AMORTIZACIÓN -->
+  <section class="card" id="amort">
+    <h2>2) Plan de Amortización</h2>
+    <div class="grid">
+      <div class="row"><label>Monto del préstamo</label><input type="number" id="amo_monto" step="0.01"
+          placeholder="10000" /></div>
+      <div class="row"><label>Número de meses</label><input type="number" id="amo_meses" min="1" placeholder="6" />
+      </div>
+      <div class="row"><label>Tasa mensual (%)</label><input type="number" id="amo_tasa" step="0.01"
+          placeholder="1.5" /></div>
+    </div>
+    <button onclick="calcAmort()">Generar tabla</button>
+    <p class="muted">Se usa cuota fija sobre capital, más interés calculado sobre saldo restante.</p>
+    <div id="amo_out"></div>
+  </section>
+
+  <!-- BINOMIO -->
+  <section class="card" id="binomio">
+    <h2>3) Expansión Binomial (a + b)<sup>n</sup></h2>
+    <div class="row">
+      <label>n (entero ≥ 0)</label>
+      <input type="number" id="bin_n" min="0" placeholder="3" />
+    </div>
+    <button onclick="calcBinomio()">Mostrar desarrollo</button>
+    <p id="bin_out" class="ok"></p>
+    <p class="note">Se genera la fila correspondiente del triángulo de Pascal.</p>
+  </section>
+
+  <script>
+    const fmtQ = v => 'Q ' + Number(v).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // 1) Factorial
+    function calcFactorial() {
+      const raw = document.getElementById('fac_n').value;
+      const n = parseInt(raw === '' ? '0' : raw, 10);
+      const out = document.getElementById('fac_out');
+      if (isNaN(n) || n < 0) { out.textContent = 'Debe ingresar un entero ≥ 0'; return; }
+      let fact = 1n, steps = [];
+      for (let i = n; i >= 1; i--) { fact *= BigInt(i); steps.push(i); }
+      const serie = n === 0 ? '0! = 1' : `${n}! = ${steps.join(' × ')}`;
+      out.innerHTML = `${serie} = <b>${fact.toString()}</b>`;
+    }
+
+    // 2) Amortización
+    function calcAmort() {
+      const monto = parseFloat(document.getElementById('amo_monto').value);
+      const meses = parseInt(document.getElementById('amo_meses').value, 10);
+      const tasa = parseFloat(document.getElementById('amo_tasa').value);
+      const out = document.getElementById('amo_out');
+      if (!(monto > 0) || !(meses > 0) || isNaN(tasa)) { out.textContent = 'Complete monto, meses y tasa'; return; }
+      let saldo = monto, r = tasa / 100, abono = monto / meses;
+      let html = `<p><b>Monto:</b> ${fmtQ(monto)} | <b>Tasa:</b> ${tasa}% | <b>Abono fijo:</b> ${fmtQ(abono)}</p>`;
+      html += `<div class="table-wrap"><table><thead><tr>
+  <th>Periodo</th><th>Saldo</th><th>Interés</th><th>Abono</th><th>Pago</th></tr></thead><tbody>`;
+      for (let p = 1; p <= meses; p++) {
+        const interes = saldo * r, pago = abono + interes;
+        html += `<tr><td>${p}</td><td>${fmtQ(saldo)}</td><td>${fmtQ(interes)}</td><td>${fmtQ(abono)}</td><td>${fmtQ(pago)}</td></tr>`;
+        saldo = Math.max(0, saldo - abono);
+      }
+      html += `</tbody></table></div>`;
+      out.innerHTML = html;
+    }
+
+    // 3) Binomio
+    function pascalRow(n) { if (n === 0) return [1]; const prev = pascalRow(n - 1); const row = [1]; for (let i = 0; i < prev.length - 1; i++) row.push(prev[i] + prev[i + 1]); row.push(1); return row; }
+    function termStr(c, aP, bP) {
+      const a = aP > 0 ? `a${aP > 1 ? `<sup>${aP}</sup>` : ''}` : '';
+      const b = bP > 0 ? `b${bP > 1 ? `<sup>${bP}</sup>` : ''}` : '';
+      if (aP === 0 && bP === 0) return `${c}`;
+      return (c === 1 ? '' : c + ' ') + a + b;
+    }
+    function calcBinomio() {
+      const raw = document.getElementById('bin_n').value;
+      const n = parseInt(raw === '' ? '0' : raw, 10);
+      const out = document.getElementById('bin_out');
+      if (isNaN(n) || n < 0) { out.textContent = 'n debe ser ≥ 0'; return; }
+      const coef = pascalRow(n), parts = [];
+      for (let k = 0; k <= n; k++) parts.push(termStr(coef[k], n - k, k));
+      out.innerHTML = `(a + b)<sup>${n}</sup> = ` + parts.join(' + ');
+    }
+  </script>
+</body>
+
+</html>
